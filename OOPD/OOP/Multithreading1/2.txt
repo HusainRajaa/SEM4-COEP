@@ -1,0 +1,653 @@
+In Java, multithreading allows multiple threads to run concurrently, improving performance and responsiveness. However,
+when multiple threads access shared data, it can cause race conditions or inconsistent results.
+
+To prevent this, Java provides synchronization methods.
+
+🔹 What is Synchronization in Java?
+Synchronization is a mechanism to control access of multiple threads to shared resources so that only one thread can access the critical section at a time.
+
+It helps in:
+
+Preventing data inconsistency
+
+Avoiding race conditions
+
+Maintaining thread safety
+
+🔹 Synchronization Methods in Java and Their Uses
+1. Synchronized Method
+Used when an entire method needs to be accessed by one thread at a time.
+
+Syntax:
+synchronized void display() {
+   // critical section
+}
+Example:
+class Table {
+    synchronized void printTable(int n) {
+        for(int i=1; i<=5; i++) {
+            System.out.println(n*i);
+            try { Thread.sleep(500); } catch(Exception e) {}
+        }
+    }
+}
+
+class MyThread1 extends Thread {
+    Table t;
+    MyThread1(Table t) { this.t = t; }
+
+    public void run() {
+        t.printTable(5);
+    }
+}
+
+class MyThread2 extends Thread {
+    Table t;
+    MyThread2(Table t) { this.t = t; }
+
+    public void run() {
+        t.printTable(10);
+    }
+}
+
+public class Main {
+    public static void main(String args[]) {
+        Table obj = new Table();
+        MyThread1 t1 = new MyThread1(obj);
+        MyThread2 t2 = new MyThread2(obj);
+
+        t1.start();
+        t2.start();
+    }
+}
+Use:
+Only one thread can execute printTable() at a time.
+
+2. Synchronized Block
+Used when only a part of the method needs synchronization, which improves performance.
+
+Syntax:
+synchronized(object) {
+   // critical section
+}
+Example:
+class Test {
+    void print() {
+        synchronized(this) {
+            for(int i=1; i<=5; i++) {
+                System.out.println(i);
+            }
+        }
+    }
+}
+Use:
+Locks only the critical section instead of whole method.
+
+3. Static Synchronization
+
+Used when locking is needed on class-level data (shared by all objects).
+
+Syntax:
+synchronized static void show() {
+}
+Example:
+class Demo {
+    synchronized static void display() {
+        System.out.println("Static synchronized method");
+    }
+}
+Use:
+Locks the class object, not instance object.
+
+🔹 Other Thread Control Methods
+4. wait()
+Makes current thread wait until another thread notifies it.
+
+obj.wait();
+Use:
+Producer-consumer problems.
+
+5. notify()
+Wakes one waiting thread.
+
+obj.notify();
+Use:
+Resume one waiting thread.
+
+6. notifyAll()
+Wakes all waiting threads.
+
+obj.notifyAll();
+Use:
+When multiple threads are waiting.
+
+🔹 Example of wait() and notify()
+class Customer {
+    int amount = 10000;
+
+    synchronized void withdraw(int amount) {
+        if(this.amount < amount) {
+            try {
+                wait();
+            } catch(Exception e) {}
+        }
+        this.amount -= amount;
+        System.out.println("Withdraw completed");
+    }
+
+    synchronized void deposit(int amount) {
+        this.amount += amount;
+        System.out.println("Deposit completed");
+        notify();
+    }
+}
+🔹 Summary Table
+Method	Use
+synchronized method	Locks whole method
+synchronized block	Locks selected code block
+static synchronized	Locks class-level resource
+wait()	Thread waits
+notify()	Wakes one thread
+notifyAll()	Wakes all waiting threads
+🔹 Conclusion
+Synchronization in Java is essential in multithreading to safely share resources among threads. It prevents conflicts and ensures proper execution order.
+
+
+If you'd like, I can also give you Java Multithreading Interview Questions + Answers or Real-life Banking Example using Synchronization.
+
+
+how these methods actually works??
+
+These methods work using Java’s monitor lock / intrinsic lock mechanism built into every object.
+ Think of each Java object as having a hidden lock key and a waiting room for threads.
+
+When a thread enters synchronized code, it must first acquire that lock. If another thread already has it, the new thread waits.
+
+🔹 Core Idea: Object Lock
+Every Java object has:
+
+Monitor Lock → only one thread can own it at a time
+
+Wait Set → threads
+
+
+🔹 Other Thread Control Methods
+4. wait()
+
+Makes current thread wait until another thread notifies it.
+
+obj.wait();
+Use:
+
+Producer-consumer problems.
+
+5. notify()
+
+Wakes one waiting thread.
+
+obj.notify();
+Use:
+
+Resume one waiting thread.
+
+6. notifyAll()
+
+Wakes all waiting threads.
+
+obj.notifyAll();
+Use:
+
+When multiple threads are waiting.
+
+🔹 Example of wait() and notify()
+class Customer {
+    int amount = 10000;
+
+    synchronized void withdraw(int amount) {
+        if(this.amount < amount) {
+            try {
+                wait();
+            } catch(Exception e) {}
+        }
+        this.amount -= amount;
+        System.out.println("Withdraw completed");
+    }
+
+    synchronized void deposit(int amount) {
+        this.amount += amount;
+        System.out.println("Deposit completed");
+        notify();
+    }
+} how these methods actually 
+
+These methods (wait(), notify(), notifyAll()) are used for thread communication. They let threads coordinate with each other when sharing resources.
+
+They work through an object's monitor lock (the same lock used by synchronized).
+
+🔹 Real Meaning of These Methods
+Imagine:
+
+One thread wants money from account.
+
+Another thread adds money later.
+
+Instead of checking repeatedly, the withdraw thread sleeps and waits.
+
+Deposit thread later signals it.
+
+That is exactly what wait() and notify() do.
+
+🔹 Important Rule
+These methods must be called inside synchronized block/method using the same object lock.
+
+✔ Correct:
+
+synchronized(this) {
+    wait();
+}
+❌ Wrong:
+
+wait();   // throws IllegalMonitorStateException
+🔹 How wait() Actually Works
+When thread executes:
+
+wait();
+Java does 3 things:
+
+Current thread releases the object's lock.
+
+Thread moves to object's waiting queue.
+
+Thread becomes inactive until notified.
+
+So it does not keep holding the lock.
+
+🔹 How notify() Works
+When another thread executes:
+
+notify();
+Java does:
+
+Picks one thread from waiting queue.
+
+Moves it to runnable state.
+
+That thread must re-acquire lock before continuing.
+
+Important: It does not run instantly.
+
+🔹 How notifyAll() Works
+notifyAll();
+Java wakes all waiting threads.
+
+Then all compete again for the same lock.
+
+Only one gets lock first.
+
+🔹 Your Example Step-by-Step
+class Customer {
+    int amount = 10000;
+Account has ₹10000.
+
+Withdraw Thread Runs
+withdraw(15000);
+Inside:
+
+if(this.amount < amount)
+10000 < 15000 → true
+
+So:
+
+wait();
+What Happens:
+Withdraw thread releases lock.
+
+Goes into waiting state.
+
+Stops execution here.
+
+It is paused.
+
+Deposit Thread Runs
+deposit(10000);
+Inside:
+
+this.amount += amount;
+Now balance = ₹20000
+
+Then:
+
+notify();
+What Happens:
+Waiting withdraw thread is awakened.
+
+But must wait until deposit method exits and releases lock.
+
+Deposit Ends
+Lock becomes free.
+
+Withdraw thread gets lock again and resumes after wait()
+
+Continues:
+
+this.amount -= amount;
+System.out.println("Withdraw completed");
+Balance becomes ₹5000
+
+🔹 Timeline
+Thread A: withdraw(15000)
+ -> insufficient money
+ -> wait()
+
+Thread B: deposit(10000)
+ -> adds money
+ -> notify()
+
+Thread A wakes up
+ -> withdraw continues
+🔹 Visual Representation
+LOCK = Customer Object
+
+Withdraw Thread:
+[checks balance] -> wait() -> WAITING ROOM
+
+Deposit Thread:
+[deposit money] -> notify()
+
+Withdraw Thread:
+comes back -> takes lock -> continues
+🔹 Why wait Releases Lock?
+If wait() did not release lock:
+
+deposit thread could never enter deposit()
+
+money would never be added
+
+deadlock-like stuck state
+
+So Java automatically releases lock during wait.
+
+🔹 Better Version (Use while instead of if)
+Use:
+
+while(this.amount < amount) {
+    wait();
+}
+Because after waking, condition should be checked again.
+
+🔹 Real Life Example
+Restaurant:
+
+Customer waits for food (wait())
+
+Chef prepares food
+
+Chef rings bell (notify())
+
+Customer wakes and collects food
+
+🔹 Key Memory Trick
+wait()      = sleep + release lock
+notify()    = wake one waiting thread
+notifyAll() = wake everyone
+🔹 Interview Question
+Why wait(), notify(), notifyAll() are in Object class not Thread class?
+Because they operate on shared object locks, not on threads themselves.
+
+🔹 Want me to also explain internal JVM queue structure of wait/notify with diagram or how producer-consumer uses wait/notify in real code?
+
+when a block or method is synxhronized means at a time only one thread can access it at once
+
+Yes — but with an important clarification.
+
+When a method or block is synchronized, it means:
+
+Only one thread at a time can execute that synchronized code for the same lock/object.
+
+Not globally one thread for entire program.
+
+🔹 What Actually Gets Locked?
+Synchronization works on a monitor lock of an object.
+
+Example:
+
+synchronized void show() { }
+This is same as:
+
+synchronized(this) { }
+So the lock is on this object.
+
+🔹 Meaning in Practice
+Example 1: Same Object
+Table t = new Table();
+
+Thread-1 -> t.print();
+Thread-2 -> t.print();
+If print() is synchronized:
+
+✔ Only one thread enters at a time.
+✔ Second thread waits.
+
+Example 2: Different Objects
+Table t1 = new Table();
+Table t2 = new Table();
+
+Thread-1 -> t1.print();
+Thread-2 -> t2.print();
+Now:
+
+✔ Both threads can run simultaneously.
+
+Because:
+
+t1 has its own lock
+
+t2 has its own lock
+
+🔹 Important Rule
+1 synchronized object = 1 thread at a time
+2 different objects = can run parallel
+🔹 Synchronized Block Example
+synchronized(obj) {
+   // critical section
+}
+Only one thread can execute code locked on obj.
+
+Another thread can still run synchronized block on another object.
+
+🔹 Static Synchronized Method
+static synchronized void show()
+Locks the Class object
+
+So all objects share same lock.
+
+Demo.show();
+Only one thread at a time for whole class.
+
+🔹 Visual Example
+Normal Method
+T1 enters
+T2 enters
+Both run together
+Synchronized Method
+T1 enters
+T2 waits outside
+
+T1 exits
+T2 enters
+🔹 Real Life Example
+Bathroom with one key 🚪
+
+One person enters
+
+Others wait outside
+
+After leaving, next enters
+
+Same as synchronized.
+
+🔹 Common Misunderstanding
+❌ “Only one thread can access method in Java.”
+
+✔ Correct:
+
+Only one thread per lock can access synchronized code.
+
+🔹 Final Answer
+Yes, at a time only one thread can access a synchronized method/block using the same object lock, while others wait until lock is released.
+
+🔹 Interview Line
+Synchronization provides mutual exclusion by locking an object monitor so only one thread at a time executes critical section.
+
+If you'd like, I can also explain why wait() can be called inside synchronized even though one thread already owns the lock (very important concept).
+
+
+if there a two diff sync blocks then only one can run one at a time??
+
+Depends on which object is used as the lock.
+
+🔹 Short Answer
+If both synchronized blocks use same lock object:
+✔ Only one thread at a time can run either block.
+
+If both use different lock objects:
+✔ Both blocks can run simultaneously.
+
+🔹 Example 1: Same Lock
+Object lock = new Object();
+
+synchronized(lock) {
+   // Block A
+}
+
+synchronized(lock) {
+   // Block B
+}
+Both use same lock.
+
+So if Thread-1 is inside Block A:
+
+➡ Thread-2 cannot enter Block B until Thread-1 exits.
+
+🔹 Example 2: Different Locks
+Object lock1 = new Object();
+Object lock2 = new Object();
+
+synchronized(lock1) {
+   // Block A
+}
+
+synchronized(lock2) {
+   // Block B
+}
+Now:
+
+✔ Block A and Block B can run at same time.
+
+Because locks are different.
+
+🔹 Important Concept
+Synchronization controls access to lock, not to code.
+
+Java does not care if blocks are different places in code.
+
+Java only checks:
+
+Which object is locked?
+🔹 Visual Understanding
+Same Lock
+Thread-1 -> Block A (lock acquired)
+Thread-2 -> Block B waits
+Different Locks
+Thread-1 -> Block A (lock1)
+Thread-2 -> Block B (lock2)
+
+Both run together
+🔹 Inside Same Method Example
+void test() {
+   synchronized(this) { }   // block1
+   synchronized(this) { }   // block2
+}
+Same this lock.
+
+Only one thread can enter synchronized parts at a time.
+
+🔹 Final Rule
+Same lock object     = one thread at a time
+Different lock object = parallel execution possible
+🔹 Interview Line
+Multiple synchronized blocks can execute concurrently only if they synchronize on different monitor objects.
+
+🔹 Want me to explain why Java allows multiple synchronized blocks to improve performance using fine-grained locking?
+
+ok it locks vars, objects
+
+Not exactly. It locks an object’s monitor, not individual variables directly.
+
+🔹 Correct Understanding
+Java synchronization locks:
+
+Object instances (this, any object reference)
+
+Class object for static synchronized
+
+It does not lock primitive variables or fields themselves.
+
+🔹 Example: Locks Object
+Object lock = new Object();
+
+synchronized(lock) {
+   // protected code
+}
+Here Java locks the lock object.
+
+🔹 Variables Are Protected Indirectly
+class Bank {
+   int balance = 1000;
+
+   synchronized void withdraw() {
+      balance -= 100;
+   }
+}
+Java is not locking balance variable.
+
+It locks the Bank object (this), so only one thread can modify balance through that synchronized code at a time.
+
+🔹 Think Like This
+Variable = money in locker
+Object lock = key to room
+Java locks the room, not each money note.
+
+🔹 Static Variable Case
+static int count;
+
+static synchronized void increment() {
+   count++;
+}
+This locks:
+
+ClassName.class
+So class-level shared data is protected.
+
+🔹 Important Correction
+❌ “Synchronization locks variables.”
+
+✔ Better:
+
+Synchronization locks an object/class monitor to safely control access to shared variables.
+
+🔹 Can We Lock Any Object?
+Yes:
+
+String s = "abc";
+Integer x = 5;
+Object obj = new Object();
+Any object can be a lock (though dedicated lock objects are best practice).
+
+🔹 Final Memory Trick
+Java does not lock data.
+Java locks access path to data.
+🔹 Interview Line
+synchronized provides mutual exclusion by acquiring an intrinsic lock associated with an object.
+
+🔹 Want me to explain why locking on String literals is dangerous (common interview trap)?

@@ -1,0 +1,137 @@
+🔥 Question 3: Return vs Finally Modification
+public class Test {
+    public static int test() {
+        try {
+            return 10;
+        } finally {
+            return 20;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(test());
+    }
+}
+
+👉 What gets printed?
+👉 Explain how the JVM handles return values internally in try-finally.
+
+
+answer.  : You got the final answer right (20) — but your reasoning is slightly off, and that’s the part interviewers care about.
+
+✅ Correct Output:
+20
+❌ Where your explanation goes wrong:
+
+“return in try is bypassed”
+
+👉 That’s not true. The return 10 is not ignored or bypassed.
+
+✅ What actually happens internally (JVM logic):
+
+When this line executes:
+
+return 10;
+
+👉 The JVM does 3 steps:
+
+Evaluate the return value → 10
+Store it in a temporary location (hidden variable)
+Before returning, execute finally block
+🔥 Then finally runs:
+return 20;
+
+👉 This overwrites the previously stored return value (10)
+
+💡 Final Flow:
+return 10 → value saved temporarily
+finally executes
+return 20 → overrides everything
+Method returns 20
+🧠 Key Insight (very important):
+finally does NOT skip try’s return
+It executes after try’s return is prepared
+But if finally also has a return → it dominates
+⚠️ Golden Rule:
+
+👉 Never write return in finally in real code
+It causes:
+
+confusing behavior
+hidden bugs
+suppressed exceptions
+
+If you want to level up, try this variation (this is where people fail badly):
+
+public static int test() {
+    int x = 10;
+    try {
+        return x;
+    } finally {
+        x = 20;
+    }
+}
+
+👉 What will this return? (don’t guess—reason it out)
+
+
+🔥 Question 4: Multi-Catch + Inheritance Trap
+try {
+    throw new FileNotFoundException();
+} catch (IOException e) {
+    System.out.println("IO");
+} catch (FileNotFoundException e) {
+    System.out.println("File");
+}
+
+👉 Will this compile?
+👉 If not, explain precisely why Java disallows this ordering.
+
+
+
+
+No—that won’t compile. Your reasoning about “first matching catch runs” is true at runtime, but this code fails at compile time, so it never gets that far.
+
+❌ Compile-time error
+
+The compiler will complain something like:
+
+Unreachable catch block for FileNotFoundException
+
+💡 Why exactly?
+FileNotFoundException is a subclass of IOException
+So this block:
+catch (IOException e)
+
+👉 already catches all IOExceptions, including FileNotFoundException
+
+🔥 So what happens to this?
+catch (FileNotFoundException e)
+
+👉 It becomes unreachable code
+Because:
+
+Any FileNotFoundException would already be caught above
+JVM will never reach this block
+🧠 Rule (very important):
+
+👉 Always catch more specific exceptions first, then general ones
+
+✔ Correct order:
+
+catch (FileNotFoundException e) {
+    System.out.println("File");
+} catch (IOException e) {
+    System.out.println("IO");
+}
+⚠️ Key Insight:
+Java does compile-time checking for exception hierarchy in catch blocks
+It prevents dead/unreachable code
+This is not about execution—it’s about code validity
+🧠 Interview Trap Summary:
+Concept	Your Answer	Reality
+First matching catch	✅ Correct (runtime)	❌ Not applicable here
+Compilation	❌ Wrong	❌ Fails
+Reason	❌ Wrong	✅ Unreachable catch block
+
+If you’re up for it, the hardest one is still left (Q1) — most people mess up exception rules in method overriding.

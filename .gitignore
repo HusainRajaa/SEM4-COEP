@@ -1,0 +1,9 @@
+# macOS metadata
+.DS_Store
+
+# LibreOffice / Office temporary lock files
+.~lock.*#
+~$*
+
+# Compiled Java class files
+*.class

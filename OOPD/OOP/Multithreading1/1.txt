@@ -1,0 +1,11 @@
+Yes — in Java, join() must be handled with try-catch or declared with throws, because it can throw a checked exception: InterruptedException.
+
+Why?
+
+Method signature of join() is effectively:
+
+public final void join() throws InterruptedException
+
+That means while the current thread is waiting for another thread to finish, it might be interrupted by some other thread.
+
+So Java forces you to handle that possibility.

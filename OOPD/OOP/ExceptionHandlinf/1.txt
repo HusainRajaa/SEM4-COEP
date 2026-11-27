@@ -1,0 +1,444 @@
+🔹 What is a Custom Exception?
+
+A custom exception is a user-defined error type that you create when Java’s built-in exceptions 
+(like ArithmeticException, NullPointerException) are not enough.
+
+👉 Example:
+
+“Age cannot be negative”
+“Balance cannot go below 0”
+“Divide by zero (custom message)”
+🔹 Step-by-Step: How to Create a Custom Exception
+✅ Step 1: Choose Exception Type
+
+You extend either:
+
+1. Checked Exception
+extends Exception
+
+👉 Compiler forces you to handle it (try-catch or throws)
+
+2. Unchecked Exception (what YOU used ✅)
+extends RuntimeException
+
+👉 No need to handle explicitly
+
+🔹 Step 2: Create the Class
+
+Your code:
+
+class DivideByZeroException extends RuntimeException {
+    public DivideByZeroException(String m) {
+        super(m);
+    } 
+}
+💡 What’s happening here?
+extends RuntimeException → making it an unchecked exception
+super(m) → passes message to parent class
+🔹 Step 3: Throw the Exception
+public class Test {
+    public static void main(String[] args) {
+        int a = 10;
+        int b = 0;
+
+        if (b == 0) {
+            throw new DivideByZeroException("Cannot divide by zero!");
+        }
+
+        int result = a / b;
+        System.out.println(result);
+    }
+}
+🔹 Step 4: Handle It (Optional for RuntimeException)
+try {
+    int a = 10, b = 0;
+
+    if (b == 0) {
+        throw new DivideByZeroException("Custom Error: Division by zero");
+    }
+
+} catch (DivideByZeroException e) {
+    System.out.println(e.getMessage());
+}
+Full Flow (Important Concept)
+You define exception class
+You throw it using throw
+You optionally catch it using try-catch
+🔹 Variations (VERY IMPORTANT for exams)
+1. Without Message
+class MyException extends Exception {
+}
+2. Multiple Constructors
+class MyException extends Exception {
+    public MyException() {
+        super("Default message");
+    }
+
+    public MyException(String msg) {
+        super(msg);
+    }
+}
+3. With Extra Data (Advanced 🔥)
+class InvalidAgeException extends Exception {
+    int age;
+
+    public InvalidAgeException(int age) {
+        super("Invalid age: " + age);
+        this.age = age;
+    }
+}
+🔹 Checked vs Unchecked (VERY IMPORTANT)
+Type	Extend	Must Handle?
+Checked	Exception	✅ Yes
+Unchecked	RuntimeException	❌ No
+🔹 When to Use What?
+
+👉 Use checked exception when:
+
+Error must be handled (file reading, DB, etc.)
+
+👉 Use runtime exception when:
+
+Programming error (like your divide by zero)
+🔹 Common Mistakes 🚫
+❌ Forgetting super(message)
+❌ Using throw vs throws incorrectly
+❌ Extending wrong class
+🔹 Mini Practice (Try This)
+
+👉 Create:
+NegativeNumberException
+
+Condition:
+
+if (num < 0) throw new NegativeNumberException("Number cannot be negative");
+
+
+
+🔹 What happens if you DON’T pass anything?
+
+If you write:
+
+class MyException extends Exception {
+}
+
+👉 Java automatically does:
+
+super();   // default constructor of Exception
+
+So this is perfectly valid ✅
+
+🔹 When DO you pass parameters to super(...)?
+
+You pass parameters when you want to:
+
+👉 Set a custom error message
+class MyException extends Exception {
+    public MyException(String msg) {
+        super(msg);   // sets the message
+    }
+}
+
+Then:
+
+throw new MyException("Something went wrong");
+
+And:
+
+System.out.println(e.getMessage());
+
+👉 prints your message
+
+🔹 What if you DON’T call super(msg)?
+class MyException extends Exception {
+    public MyException(String msg) {
+        // no super(msg)
+    }
+}
+
+👉 Then:
+
+The message is NOT stored
+e.getMessage() returns null ❌
+🔹 Key Rule 🔥
+Situation	Need super(...)?
+No constructor written	❌ No
+Constructor without message	❌ No
+Want to store message	✅ YES
+Want cause/chain exceptions	✅ YES
+🔹 Bonus (Important for interviews)
+
+You can also pass cause:
+
+class MyException extends Exception {
+    public MyException(String msg, Throwable cause) {
+        super(msg, cause);
+    }
+}
+🔥 Final Intuition
+super() → just creates exception
+super(message) → stores message
+super(message, cause) → stores message + root error
+
+
+🔹 What happens if you DON’T pass anything?
+
+If you write:
+
+class MyException extends Exception {
+}
+
+👉 Java automatically does:
+
+super();   // default constructor of Exception
+
+So this is perfectly valid ✅
+
+🔹 When DO you pass parameters to super(...)?
+
+You pass parameters when you want to:
+
+👉 Set a custom error message
+class MyException extends Exception {
+    public MyException(String msg) {
+        super(msg);   // sets the message
+    }
+}
+
+Then:
+
+throw new MyException("Something went wrong");
+
+And:
+
+System.out.println(e.getMessage());
+
+👉 prints your message
+
+🔹 What if you DON’T call super(msg)?
+class MyException extends Exception {
+    public MyException(String msg) {
+        // no super(msg)
+    }
+}
+
+👉 Then:
+
+The message is NOT stored
+e.getMessage() returns null ❌
+🔹 Key Rule 🔥
+Situation	Need super(...)?
+No constructor written	❌ No
+Constructor without message	❌ No
+Want to store message	✅ YES
+Want cause/chain exceptions	✅ YES
+🔹 Bonus (Important for interviews)
+
+You can also pass cause:
+
+class MyException extends Exception {
+    public MyException(String msg, Throwable cause) {
+        super(msg, cause);
+    }
+}
+🔥 Final Intuition
+super() → just creates exception
+super(message) → stores message
+super(message, cause) → stores message + root error
+
+
+Good question—this is where many people get confused 👇
+
+🔹 Is it necessary to make the constructor public?
+
+❌ No, it is NOT strictly necessary.
+But ✅ in most cases, you SHOULD make it public.
+
+🔹 Why public is usually used?
+class MyException extends Exception {
+    public MyException(String msg) {
+        super(msg);
+    }
+}
+
+👉 This allows the exception to be:
+
+Created (new MyException(...))
+Thrown (throw new MyException(...))
+From any class, any package
+🔹 What if it's NOT public?
+1. Default (no modifier)
+class MyException extends Exception {
+    MyException(String msg) {
+        super(msg);
+    }
+}
+
+👉 Works ONLY within the same package
+❌ Cannot be used outside the package
+
+2. private constructor ❌
+class MyException extends Exception {
+    private MyException(String msg) {
+        super(msg);
+    }
+}
+
+👉 You cannot create/throw it outside the class
+👉 Almost useless unless using factory methods (advanced case)
+
+3. protected constructor
+class MyException extends Exception {
+    protected MyException(String msg) {
+        super(msg);
+    }
+}
+
+👉 Accessible:
+
+Inside same package
+In subclasses (even in other packages)
+🔥 When SHOULD you use public?
+
+Use public when:
+
+Your exception is used in multiple classes
+Your exception is part of an API / library
+General application usage (most common case)
+🔹 When can you avoid public?
+Small project
+Same package usage only
+Controlled access (rare cases)
+🔥 Final Rule (Remember This)
+
+👉 Constructor visibility controls where your exception can be thrown from
+
+🔹 Quick Analogy
+
+Think of it like:
+
+public → anyone can throw the error 🚀
+default → only your team (package) can throw it
+private → only you (class) can throw it
+
+
+
+
+What is try-with-resources?
+
+👉 It is a special try block that automatically closes resources after use.
+
+🔥 Problem Without It (Old Way)
+BufferedReader br = null;
+
+try {
+    br = new BufferedReader(new FileReader("file.txt"));
+    System.out.println(br.readLine());
+} catch (Exception e) {
+    e.printStackTrace();
+} finally {
+    try {
+        if (br != null) br.close();   // manually closing
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+
+😵 Problems:
+
+Too much code
+Easy to forget close()
+Risk of memory/resource leaks
+🔥 Solution: try-with-resources
+try (BufferedReader br = new BufferedReader(new FileReader("file.txt"))) {
+    System.out.println(br.readLine());
+} catch (Exception e) {
+    e.printStackTrace();
+}
+
+✅ No finally needed
+✅ Resource auto-closed
+✅ Cleaner code
+
+🔹 How does it work internally?
+
+👉 Any object inside try(...) must implement:
+
+AutoCloseable
+
+👉 After execution:
+
+br.close();   // automatically called
+🔹 What is a Resource?
+
+A resource is anything that must be closed:
+
+Files (FileReader, BufferedReader)
+Database connections
+Network sockets
+Streams
+🔹 Multiple Resources
+try (
+    BufferedReader br = new BufferedReader(new FileReader("a.txt"));
+    BufferedWriter bw = new BufferedWriter(new FileWriter("b.txt"))
+) {
+    bw.write(br.readLine());
+}
+
+👉 All resources are closed in reverse order 🔥
+
+🔹 Important Rules
+✅ 1. Must implement AutoCloseable
+class MyResource implements AutoCloseable {
+    public void close() {
+        System.out.println("Closed");
+    }
+}
+✅ 2. Declared inside ()
+try (Resource r = new Resource()) {
+✅ 3. Final or effectively final (Java 9+ improvement)
+BufferedReader br = new BufferedReader(new FileReader("a.txt"));
+
+try (br) {   // Java 9+
+    System.out.println(br.readLine());
+}
+🔥 Execution Flow
+Resource created
+try block runs
+Exception? → go to catch
+After everything → close() automatically called
+🔹 Key Advantage
+
+👉 Prevents memory leaks
+👉 Reduces boilerplate code
+👉 Safer and cleaner
+
+🔥 Common Mistakes 🚫
+❌ Using object that doesn't implement AutoCloseable
+❌ Trying to reuse closed resource
+❌ Thinking finally is still required (it’s not for closing)
+🔹 Simple Analogy 🧠
+
+👉 Think of it like:
+
+“Use the resource, and Java will clean it up for you automatically.”
+
+🔥 Mini Example (Custom Resource)
+class MyResource implements AutoCloseable {
+    public void close() {
+        System.out.println("Resource closed");
+    }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        try (MyResource r = new MyResource()) {
+            System.out.println("Using resource");
+        }
+    }
+}
+
+👉 Output:
+
+Using resource
+Resource closed
